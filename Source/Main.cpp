@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
+#include "Ray.h"
 
 #include <cstdlib>
 
