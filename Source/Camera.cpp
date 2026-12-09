@@ -8,7 +8,7 @@ Ray Camera::GetRay(const glm::vec2& uv) const
     ray.origin = m_eye;
 
     // Calculate the ray direction
-    ray.direction = m_lowerLeft + m_horizontal * uv.x + m_vertical * uv.y;
+    ray.direction = glm::normalize(m_lowerLeft + m_horizontal * uv.x + m_vertical * uv.y - m_eye);
 
     return ray;
 }
@@ -27,5 +27,5 @@ void Camera::CalculateViewport()
 
     // Calculate the lower-left viewport position
     glm::vec3 viewportCenter = m_eye + m_forward;
-    m_lowerLeft = viewportCenter - (m_horizontal + m_vertical) * 0.5f;
+    m_lowerLeft = viewportCenter - (m_horizontal * 0.5f) - (m_vertical * 0.5f);
 }

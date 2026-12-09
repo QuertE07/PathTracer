@@ -10,6 +10,7 @@ public:
 	Scene() = default;
 
 	void Render(Framebuffer& framebuffer, Camera& camera);
+	void AddObject(std::unique_ptr<Object> object) { m_objects.push_back(std::move(object)); }
 
 private:
 	glm::vec3 GetSkyColor(const Ray& ray) const;
