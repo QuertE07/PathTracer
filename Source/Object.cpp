@@ -1,0 +1,36 @@
+#pragma once
+
+#include "Object.h"
+#include "Intersection.h"
+
+bool Sphere::Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) const
+{
+    float t;
+    // Test for a ray-sphere intersection.
+    if (Intersection::RaySphere(ray, m_position, m_radius, tMin, tMax, t))
+    {
+        // Populate the hit record.
+        hit.t = t;
+        hit.point = ray.At(t);
+        hit.normal = (hit.point - m_position) / m_radius;
+        hit.material = m_material;
+        return true;
+    }
+
+    return false;
+}
+
+bool Plane::Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) const
+{
+    float t;
+    // check ray intersection, returns true if ray intersects, t is distance to intersection
+    if (!Intersection::RayPlane(ray, m_position, m_normal, tMin, tMax, t)) return false;
+
+    // set hit parameters
+    hit.t = t;
+    hit.point = ray.At(t);
+    hit.normal = m_normal;
+    hit.material = m_material;
+
+    return true;
+}
