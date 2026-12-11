@@ -54,8 +54,9 @@ int main(int argc, char* argv[])
         glm::vec3{ 0, 1, 1 }
     ));
 
-    bool quit = false;
+    scene.Render(framebuffer, camera, 64);
 
+    bool quit = false;
     while (!quit)
     {
         SDL_Event event;
@@ -70,13 +71,13 @@ int main(int argc, char* argv[])
                 quit = true;
         }
 
-        if (quit)
-            break;
+        if (quit) break;
 
         // Clear the framebuffer to black
-        framebuffer.Clear();
+        // framebuffer.Clear();
 
-        scene.Render(framebuffer, camera);
+        // upload the pixel data to the SDL texture.
+        framebuffer.Update();
 
         // Display the framebuffer texture
         renderer.Present(framebuffer.GetTexture());

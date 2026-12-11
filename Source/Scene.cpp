@@ -1,7 +1,10 @@
 #include "Scene.h"
+#include "Random.h"
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 {
+    if (numSamples < 1) numSamples = 1;
+
     int height = framebuffer.GetHeight();
     int width = framebuffer.GetWidth();
 
@@ -10,37 +13,49 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera)
     {
         for (int x = 0; x < width; x++)
         {
-            // Convert pixel coordinates to UV coordinates
-            glm::vec2 uv = { (x + 0.5f) / width, 1.0f - (y + 0.5f) / height };
+            glm::vec3 color{ 0.0f, 0.0f, 0.0f };
 
-            // Generate a ray using the camera
-            Ray ray = camera.GetRay(uv);
-
-            // Initialize intersection information.
-            HitRecord record;
-            bool hit = false;
-            float closestT = 1000.0f;
-
-            // Test the ray against each object.
-            for (auto& object : m_objects)
+            for (size_t i = 0; i < numSamples; i++)
             {
-                if (object->Hit(ray, 0.0f, closestT, record))
-                {
-                    closestT = record.t;
-                    hit = true;
-                }
+                glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() };
+
+                // Convert pixel coordinates to UV coordinates
+                glm::vec2 uv = { ((float)x + offset.x) / width, 1.0f - ((float)y + offset.y) / height };
+
+                // generate ray from camera through viewport
+                Ray ray = camera.GetRay(uv);
+
+                // trace ray
+                color += Trace(ray);
             }
 
-            // Determine the pixel color.
-            glm::vec3 color = (hit) ? record.color : GetSkyColor(ray);
+            glm::vec3 pixelColor = glm::vec3{ color.r / numSamples, color.g / numSamples, color.b / numSamples };
 
-            // Set the framebuffer pixel to the color
-            framebuffer.SetPixel(x, y, color);
+            framebuffer.SetPixel(x, y, pixelColor);
         }
     }
 
     // Upload the pixel data to the SDL texture
     framebuffer.Update();
+}
+
+glm::vec3 Scene::Trace(const Ray& ray)
+{
+    // find the closest object intersected by this ray
+    HitRecord record;
+    bool hit = false;
+    float closest = std::numeric_limits<float>::infinity();
+    for (auto& object : m_objects)
+    {
+        if (object->Hit(ray, 0.01f, closest, record))
+        {
+            closest = record.t;
+            hit = true;
+        }
+    }
+
+    // get color from ray
+    return (hit) ? record.color : GetSkyColor(ray);
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
