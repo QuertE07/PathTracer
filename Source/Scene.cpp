@@ -2,6 +2,8 @@
 #include "Material.h"
 #include "Random.h"
 
+#include <iostream>
+
 void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 {
     if (numSamples < 1) numSamples = 1;
@@ -34,6 +36,7 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 
             framebuffer.SetPixel(x, y, pixelColor);
         }
+        std::cout << y << std::endl;
     }
 
     // Upload the pixel data to the SDL texture
